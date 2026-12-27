@@ -15,10 +15,10 @@ of `cloudflared`'s surface covered; see [CONTRIBUTING.md](CONTRIBUTING.md).
   - **RedHat family** (Fedora, RHEL, AlmaLinux, Rocky) — installs via `dnf` from the
     `cloudflared-stable` RPM repository
   - **Archlinux family** — installs via `pacman` from the distro repositories (untested)
-- `ansible-core` >= 2.17.14, plus the collections in [`requirements.yml`](requirements.yml)
+- `ansible-core` >= 2.20, plus the collections in [`requirements.yml`](requirements.yml)
   (`community.general` for the pacman path, `ansible.posix`)
 
-CI exercises Debian 13, Ubuntu 24.04, Fedora 42, and RHEL UBI 9 on every PR. Arch is supported on a
+CI exercises Debian 13, Ubuntu 24.04 and 26.04, Fedora 44 and 45, and RHEL UBI 9 and 10 on every PR. Arch is supported on a
 best-effort basis and is not covered by the test matrix.
 
 ## Role Variables
