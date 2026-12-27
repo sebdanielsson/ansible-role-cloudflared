@@ -17,12 +17,9 @@ This molecule scenario tests the migration from flavor-specific repositories to 
 # Run just the migration test
 molecule test -s migration
 
-# Or use the helper script
-./test-migration.sh
-
 # Run with specific distribution
 MOLECULE_DOCKER_IMAGE=debian MOLECULE_DOCKER_TAG=12 molecule test -s migration
-MOLECULE_DOCKER_IMAGE=ubuntu MOLECULE_DOCKER_TAG=24.04 molecule test -s migration
+MOLECULE_DOCKER_IMAGE=ubuntu MOLECULE_DOCKER_TAG=26.04 molecule test -s migration
 ```
 
 ## Test Flow

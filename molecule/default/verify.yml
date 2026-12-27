@@ -1,0 +1,23 @@
+---
+- name: Verify cloudflared is installed
+  hosts: all
+  become: true
+  vars:
+    repo_file: "{{ '/etc/apt/sources.list.d/cloudflare.sources' if ansible_facts.os_family == 'Debian' else '/etc/yum.repos.d/cloudflared-stable.repo' }}"
+  tasks:
+    - name: Run cloudflared
+      ansible.builtin.command:
+        cmd: cloudflared --version
+      register: cloudflared_version
+      changed_when: false
+
+    - name: Look for the package repository
+      ansible.builtin.stat:
+        path: "{{ repo_file }}"
+      register: cloudflared_repo
+
+    - name: Assert cloudflared runs and its repository is configured
+      ansible.builtin.assert:
+        that:
+          - "'cloudflared version' in cloudflared_version.stdout"
+          - cloudflared_repo.stat.exists

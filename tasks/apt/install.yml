@@ -1,11 +1,4 @@
 ---
-- name: Ensure python3-debian is installed
-  become: true
-  ansible.builtin.apt:
-    name: python3-debian
-    update_cache: true
-    state: present
-
 - name: Check if cloudflare repository exists but is not using 'any' suite
   become: true
   ansible.builtin.slurp:
@@ -20,7 +13,15 @@
     state: absent
   when:
     - cloudflare_repo_content.content is defined
-    - '"Suites: any" not in (cloudflare_repo_content.content | b64decode)'
+    - "'Suites: any' not in (cloudflare_repo_content.content | b64decode)"
+
+# Runs after the removal above: a suite missing from Cloudflare's repository fails the cache update.
+- name: Ensure python3-debian is installed
+  become: true
+  ansible.builtin.apt:
+    name: python3-debian
+    update_cache: true
+    state: present
 
 - name: Add cloudflared repository
   become: true
@@ -38,4 +39,4 @@
   ansible.builtin.apt:
     name: cloudflared
     update_cache: true
-    state: present
+    state: "{{ state }}"

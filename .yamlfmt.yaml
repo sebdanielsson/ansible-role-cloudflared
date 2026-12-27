@@ -5,9 +5,11 @@
 match_type: doublestar
 include:
   - "**/*.yaml"
+  - "**/*.yml"
 exclude:
   - "**/flux-system/**"
   - ".venv/**"
+  - ".ansible/**"
 line_ending: lf
 formatter:
   type: basic
@@ -17,3 +19,4 @@ formatter:
   eof_newline: true
   force_quote_style: double
   force_array_style: block
+  scan_folded_as_literal: true

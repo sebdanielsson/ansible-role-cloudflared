@@ -11,7 +11,7 @@ match what CI expects.
 
 ## Prerequisites
 
-- **Python** 3.14 (the pinned version lives in [`.python-version`](.python-version))
+- **Python**, in the version pinned in [`.python-version`](.python-version)
 - **[uv](https://docs.astral.sh/uv/)** for managing the Python environment and dependencies
 - **Docker** — required by Molecule to spin up test containers
 
@@ -50,7 +50,13 @@ ansible-galaxy collection install -r requirements.yml
 
 ## Linting
 
-CI runs two linters; run both before pushing.
+CI runs `ansible-lint`, `yamlfmt`, `markdownlint-cli2` and `zizmor`; run the linters before pushing.
+`ansible-lint` and `yamlfmt` are covered below. Run the other two like this:
+
+- `npx markdownlint-cli2 "**/*.md" "#CHANGELOG.md" "#.ansible" "#.venv"` (needs [Node.js](https://nodejs.org/))
+- `uvx zizmor --offline .github`
+
+The versions CI uses are pinned in [`ci.yml`](.github/workflows/ci.yml).
 
 ### ansible-lint
 
@@ -72,7 +78,7 @@ CI additionally enforces YAML _formatting_ with [`yamlfmt`](https://github.com/g
 configured in [`.yamlfmt.yaml`](.yamlfmt.yaml). Check it the same way CI does:
 
 ```sh
-go run github.com/google/yamlfmt/cmd/yamlfmt@main -conf .yamlfmt.yaml -lint
+go run github.com/google/yamlfmt/cmd/yamlfmt@v0.21.0 -conf .yamlfmt.yaml -lint
 ```
 
 Drop the `-lint` flag to apply the formatting in place.
@@ -82,9 +88,8 @@ Drop the `-lint` flag to apply the formatting in place.
 Tests use [Molecule](https://ansible.readthedocs.io/projects/molecule/) with the Docker driver.
 There are two scenarios:
 
-- **`molecule/default`** — applies the role and relies on Molecule's own sequence (converge →
-  idempotence) to catch breakage. There is no `verify.yml` here, so `molecule verify` is a no-op in
-  this scenario; if you add assertions, add the playbook and wire it up in `molecule.yml`.
+- **`molecule/default`** — applies the role and checks idempotence, asserts the result in `verify.yml`, then
+  uninstalls with `absent.yml` and asserts in `verify_absent.yml` that nothing is left.
 - **`molecule/migration`** — prepares a host with the old, distro-specific Cloudflare apt suite and
   asserts in `verify.yml` that the role migrates it to `Suites: any` (see the
   [scenario README](molecule/migration/README.md)).
@@ -106,21 +111,22 @@ time:
 
 ```sh
 molecule converge   # apply the role
-molecule verify     # run the assertions (migration scenario only)
+molecule verify     # run the assertions in verify.yml
 molecule login      # shell into the test container for debugging
 molecule destroy    # tear the container down when done
 ```
 
 ### Testing against different distributions
 
-CI runs the default scenario across Debian 13, Ubuntu 24.04, Fedora 42, and RHEL UBI 9, and the
-migration scenario across Debian 12 and Ubuntu 24.04. Locally you can target a specific image with
+CI runs the default scenario across Debian 13, Ubuntu 24.04 and 26.04, Fedora 44 and 45, and RHEL
+UBI 9 and 10, and the migration scenario across Debian 12 and Ubuntu 24.04 and 26.04. One extra job
+runs the oldest supported `ansible-core`. Locally you can target a specific image with
 the same environment variables CI uses:
 
 ```sh
 MOLECULE_DOCKER_IMAGE=debian MOLECULE_DOCKER_TAG=13 molecule test
-MOLECULE_DOCKER_IMAGE=fedora MOLECULE_DOCKER_TAG=42 molecule test
-MOLECULE_DOCKER_IMAGE=redhat/ubi9 MOLECULE_DOCKER_TAG=9.6 molecule test
+MOLECULE_DOCKER_IMAGE=fedora MOLECULE_DOCKER_TAG=45 molecule test
+MOLECULE_DOCKER_IMAGE=redhat/ubi10 MOLECULE_DOCKER_TAG=latest molecule test
 ```
 
 The Archlinux path has no CI coverage — if you touch `tasks/pacman/`, please test it by hand and
@@ -155,7 +161,7 @@ CI and test tooling here, which shouldn't bump the role version.
 
 Releases are automated with [Release Please](https://github.com/googleapis/release-please). Every
 push to `main` updates a standing **release PR** that bumps the version and
-[`CHANGELOG.md`](CHANGELOG.md) based on the conventional commits since the last release.
+the changelog based on the conventional commits since the last release.
 
 Merging that PR is the release: it tags the commit, publishes the GitHub release, and imports the
 role to [Ansible Galaxy](https://galaxy.ansible.com/) — all in the

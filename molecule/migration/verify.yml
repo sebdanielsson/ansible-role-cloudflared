@@ -23,9 +23,9 @@
       ansible.builtin.assert:
         that:
           - cloudflare_sources.stat.exists
-          - '"Suites: any" in (cloudflare_repo.content | b64decode)'
-          - '"https://pkg.cloudflare.com/cloudflared" in (cloudflare_repo.content | b64decode)'
-          - '"Components: main" in (cloudflare_repo.content | b64decode)'
+          - "'Suites: any' in (cloudflare_repo.content | b64decode)"
+          - "'https://pkg.cloudflare.com/cloudflared' in (cloudflare_repo.content | b64decode)"
+          - "'Components: main' in (cloudflare_repo.content | b64decode)"
         fail_msg: "Repository migration failed - does not contain 'Suites: any'"
         success_msg: "Repository successfully migrated to use 'any' suite"
 

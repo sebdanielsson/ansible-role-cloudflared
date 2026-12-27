@@ -1,0 +1,15 @@
+---
+- name: Uninstall
+  hosts: all
+  become: true
+  pre_tasks:
+    # The role must also uninstall on hosts it never installed on.
+    - name: Remove python3-debian
+      ansible.builtin.apt:
+        name: python3-debian
+        state: absent
+      when: ansible_facts.os_family == 'Debian'
+
+  roles:
+    - role: sebdanielsson.cloudflared
+      state: absent # noqa: var-naming[no-role-prefix]

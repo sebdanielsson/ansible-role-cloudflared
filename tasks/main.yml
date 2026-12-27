@@ -6,6 +6,7 @@
 - name: Create cloudflared service
   become: true
   when: cloudflare_tunnel_enable and (state == "present" or state == "latest")
+  no_log: true # the tunnel credential is on the command line
   ansible.builtin.command:
     cmd: "cloudflared service install {{ cloudflare_tunnel_credential }}"
     creates: /etc/systemd/system/cloudflared.service

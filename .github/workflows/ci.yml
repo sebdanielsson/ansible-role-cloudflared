@@ -12,11 +12,32 @@ on:
 
 jobs:
   lint:
-    name: Run yaml-lint and ansible-lint
+    name: Lint
     runs-on: ubuntu-26.04-arm
+    env:
+      # renovate: datasource=go depName=github.com/google/yamlfmt
+      YAMLFMT_VERSION: v0.21.0
+      # renovate: datasource=pypi depName=zizmor
+      ZIZMOR_VERSION: 1.33.1
+      # renovate: datasource=npm depName=markdownlint-cli2
+      MARKDOWNLINT_VERSION: 0.25.0
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: yamlfmt
+        run: go run "github.com/google/yamlfmt/cmd/yamlfmt@${YAMLFMT_VERSION}" -conf .yamlfmt.yaml -lint
+
+      - name: zizmor
+        run: uvx "zizmor@${ZIZMOR_VERSION}" --offline .github
+
+      - name: markdownlint
+        run: npx --yes "markdownlint-cli2@${MARKDOWNLINT_VERSION}" "**/*.md" "#CHANGELOG.md" "#.ansible" "#.venv"
 
       - name: Run ansible-lint
         uses: ansible/ansible-lint@v26.11.1
@@ -24,75 +45,98 @@ jobs:
           setup_python: true
           requirements_file: requirements.yml
 
-      - name: yamlfmt
-        run: |
-          go run github.com/google/yamlfmt/cmd/yamlfmt@main -conf .yamlfmt.yaml -lint
-
   molecule:
-    name: Molecule Test
+    name: Molecule (${{ matrix.docker_image }}, ${{ matrix.docker_tag }}${{ matrix.ansible_core && format(', ansible-core {0}', matrix.ansible_core) }})
     runs-on: ubuntu-26.04-arm
     strategy:
+      fail-fast: false
       matrix:
         include:
           - docker_image: debian
             docker_tag: "13"
-            playbook: converge.yml
-            experimental: false
+            ansible_core: ""
 
           - docker_image: ubuntu
             docker_tag: "24.04"
-            playbook: converge.yml
-            experimental: false
+            ansible_core: ""
+
+          - docker_image: ubuntu
+            docker_tag: "26.04"
+            ansible_core: ""
 
           - docker_image: fedora
-            docker_tag: "42"
-            playbook: converge.yml
-            experimental: false
+            docker_tag: "44"
+            ansible_core: ""
+
+          - docker_image: fedora
+            docker_tag: "45"
+            ansible_core: ""
 
           - docker_image: redhat/ubi9
-            docker_tag: "9.6"
-            playbook: converge.yml
-            experimental: false
+            docker_tag: "9.9"
+            ansible_core: ""
+
+          - docker_image: redhat/ubi10
+            docker_tag: "10.3"
+            ansible_core: ""
+
+          # Oldest supported ansible-core. Keep in step with min_ansible_version in meta/main.yml.
+          - docker_image: debian
+            docker_tag: "13"
+            ansible_core: "2.20"
 
     steps:
       - name: Check out the codebase
         uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.2
         with:
           activate-environment: true
+          # ansible-core 2.20 supports Python up to 3.14. Empty means .python-version.
+          python-version: ${{ matrix.ansible_core && '3.14' || '' }}
 
       - name: Install dependencies
         run: uv pip install -r requirements.txt
 
+      - name: Install the oldest supported ansible-core
+        if: ${{ matrix.ansible_core }}
+        run: uv pip install "ansible-core==${ANSIBLE_CORE}.*"
+        env:
+          ANSIBLE_CORE: ${{ matrix.ansible_core }}
+
       - name: Run Molecule tests
         run: molecule test
-        continue-on-error: ${{ matrix.experimental }}
         env:
           PY_COLORS: "1"
           ANSIBLE_FORCE_COLOR: "1"
           MOLECULE_DOCKER_IMAGE: ${{ matrix.docker_image }}
           MOLECULE_DOCKER_TAG: ${{ matrix.docker_tag }}
-          MOLECULE_PLAYBOOK: ${{ matrix.playbook }}
 
-  migration-test:
-    name: Migration Test
+  migration:
+    name: Migration (${{ matrix.docker_image }}, ${{ matrix.docker_tag }})
     runs-on: ubuntu-26.04-arm
     strategy:
+      fail-fast: false
       matrix:
         include:
           - docker_image: debian
-            docker_tag: "12" # Latest possible because of migration from flavor-specific to any suite
-            experimental: false
+            docker_tag: "12"
 
           - docker_image: ubuntu
             docker_tag: "24.04"
-            experimental: false
+
+          # Cloudflare has no resolute suite, so this covers a stale repository that breaks apt.
+          - docker_image: ubuntu
+            docker_tag: "26.04"
 
     steps:
       - name: Check out the codebase
         uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.2
@@ -104,9 +148,23 @@ jobs:
 
       - name: Run Migration Molecule tests
         run: molecule test -s migration
-        continue-on-error: ${{ matrix.experimental }}
         env:
           PY_COLORS: "1"
           ANSIBLE_FORCE_COLOR: "1"
           MOLECULE_DOCKER_IMAGE: ${{ matrix.docker_image }}
           MOLECULE_DOCKER_TAG: ${{ matrix.docker_tag }}
+
+  # The branch ruleset requires this instead of each job, so the matrix can change without editing it.
+  passed:
+    name: CI passed
+    if: ${{ always() }}
+    needs:
+      - lint
+      - molecule
+      - migration
+    runs-on: ubuntu-26.04-arm
+    permissions: {}
+    steps:
+      - name: Fail unless every job succeeded
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}
+        run: exit 1

@@ -15,10 +15,10 @@ of `cloudflared`'s surface covered; see [CONTRIBUTING.md](CONTRIBUTING.md).
   - **RedHat family** (Fedora, RHEL, AlmaLinux, Rocky) — installs via `dnf` from the
     `cloudflared-stable` RPM repository
   - **Archlinux family** — installs via `pacman` from the distro repositories (untested)
-- `ansible-core` >= 2.17.14, plus the collections in [`requirements.yml`](requirements.yml)
+- `ansible-core` >= 2.20, plus the collections in [`requirements.yml`](requirements.yml)
   (`community.general` for the pacman path, `ansible.posix`)
 
-CI exercises Debian 13, Ubuntu 24.04, Fedora 42, and RHEL UBI 9 on every PR. Arch is supported on a
+CI exercises Debian 13, Ubuntu 24.04 and 26.04, Fedora 44 and 45, and RHEL UBI 9 and 10 on every PR. Arch is supported on a
 best-effort basis and is not covered by the test matrix.
 
 ## Role Variables
@@ -28,6 +28,11 @@ best-effort basis and is not covered by the test matrix.
 | `state`                        | —       | **Required.** `present` or `latest` to install, `absent` to remove. Has no default — the role fails with an undefined-variable error if you omit it. |
 | `cloudflare_tunnel_enable`     | `false` | Install the `cloudflared` systemd service and bring the tunnel up. Requires `cloudflare_tunnel_credential`.                                          |
 | `cloudflare_tunnel_credential` | `null`  | The tunnel token/credential passed to `cloudflared service install`.                                                                                 |
+
+With `state: latest`, a running tunnel keeps using the old binary until you restart the `cloudflared`
+service. The role doesn't restart it, as that would drop the tunnel and any Ansible connection through
+it. On Arch, `latest` upgrades to the version in the host's current package databases, so run a full
+`pacman -Syu` first.
 
 `state` is deliberately unprefixed rather than `cloudflared_state`, which is why the example
 playbooks carry a `# noqa: var-naming[no-role-prefix]` comment when linted.

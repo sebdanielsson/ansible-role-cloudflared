@@ -4,11 +4,10 @@ galaxy_info:
   author: sebdanielsson
   description: Install and configure cloudflared (Cloudflare Zero Access Tunnel) on Debian, RedHat and Archlinux family systems.
   license: "license (MIT)"
-  min_ansible_version: "2.17.14"
+  min_ansible_version: "2.20"
   platforms:
     - name: Debian
       versions:
-        - bullseye
         - bookworm
         - trixie
         - sid
@@ -17,15 +16,14 @@ galaxy_info:
       versions:
         - jammy
         - noble
+        - resolute
 
     - name: Fedora
       versions:
-        - "42"
-        - "43"
+        - "44"
 
     - name: EL
       versions:
-        - "8"
         - "9"
         - "10"
 

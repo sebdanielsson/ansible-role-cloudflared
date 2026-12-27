@@ -3,4 +3,4 @@
   become: true
   community.general.pacman:
     name: cloudflared
-    state: present
+    state: "{{ state }}"
