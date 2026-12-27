@@ -3,4 +3,5 @@
   become: true
   community.general.pacman:
     name: cloudflared
-    state: present
+    update_cache: "{{ state == 'latest' }}"
+    state: "{{ state }}"

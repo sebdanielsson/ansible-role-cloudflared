@@ -31,4 +31,4 @@
     state: absent
   when:
     - cloudflare_repo_content.content is defined
-    - '"Suites: any" not in (cloudflare_repo_content.content | b64decode)'
+    - "'Suites: any' not in (cloudflare_repo_content.content | b64decode)"
