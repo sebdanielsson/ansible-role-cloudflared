@@ -1,0 +1,7 @@
+---
+- name: Uninstall
+  hosts: all
+  become: true
+  roles:
+    - role: sebdanielsson.cloudflared
+      state: absent # noqa: var-naming[no-role-prefix]

@@ -1,0 +1,21 @@
+---
+- name: Verify cloudflared is removed
+  hosts: all
+  become: true
+  tasks:
+    - name: Gather installed packages
+      ansible.builtin.package_facts:
+
+    - name: Look for the package repository
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - /etc/apt/sources.list.d/cloudflare.sources
+        - /etc/yum.repos.d/cloudflared-stable.repo
+      register: cloudflared_repos
+
+    - name: Assert the package and its repository are gone
+      ansible.builtin.assert:
+        that:
+          - "'cloudflared' not in ansible_facts.packages"
+          - cloudflared_repos.results | selectattr('stat.exists') | length == 0

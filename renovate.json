@@ -6,6 +6,21 @@
       "description": "Everything Renovate touches here is CI and test tooling, never role behaviour. Forcing the chore type keeps dependency bumps out of the changelog and stops them from triggering a Release Please version bump.",
       "matchPackageNames": ["*"],
       "semanticCommitType": "chore"
+    },
+    {
+      "description": "Use plain UBI tags such as 9.9, not the per-build tags such as 9.9-1798025677 that are published several times a week.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["redhat/ubi*"],
+      "allowedVersions": "/^\\d+\\.\\d+$/"
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Bump the UBI minor versions in the Molecule matrix. The other images are pinned to a distro release, which is added and dropped by hand.",
+      "managerFilePatterns": ["/^\\.github/workflows/ci\\.yml$/"],
+      "matchStrings": ["docker_image: (?<depName>redhat/ubi\\d+)\\s+docker_tag: \"(?<currentValue>[^\"]+)\""],
+      "datasourceTemplate": "docker"
     }
   ]
 }
