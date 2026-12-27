@@ -11,7 +11,7 @@ match what CI expects.
 
 ## Prerequisites
 
-- **Python** 3.14 (the pinned version lives in [`.python-version`](.python-version))
+- **Python**, in the version pinned in [`.python-version`](.python-version)
 - **[uv](https://docs.astral.sh/uv/)** for managing the Python environment and dependencies
 - **Docker** — required by Molecule to spin up test containers
 

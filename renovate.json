@@ -21,6 +21,13 @@
       "managerFilePatterns": ["/^\\.github/workflows/ci\\.yml$/"],
       "matchStrings": ["docker_image: (?<depName>redhat/ubi\\d+)\\s+docker_tag: \"(?<currentValue>[^\"]+)\""],
       "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Keep the yamlfmt version in the docs in step with CI.",
+      "managerFilePatterns": ["/^CONTRIBUTING\\.md$/"],
+      "matchStrings": ["(?<depName>github\\.com/google/yamlfmt)/cmd/yamlfmt@(?<currentValue>v[\\d.]+)"],
+      "datasourceTemplate": "go"
     }
   ]
 }
