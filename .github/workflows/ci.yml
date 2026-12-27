@@ -154,7 +154,7 @@ jobs:
           MOLECULE_DOCKER_IMAGE: ${{ matrix.docker_image }}
           MOLECULE_DOCKER_TAG: ${{ matrix.docker_tag }}
 
-  # The only check the branch ruleset requires, so the matrix can change without editing the ruleset.
+  # The branch ruleset requires this instead of each job, so the matrix can change without editing it.
   passed:
     name: CI passed
     if: ${{ always() }}
