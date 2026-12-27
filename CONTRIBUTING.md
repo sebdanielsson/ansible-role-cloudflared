@@ -51,6 +51,12 @@ ansible-galaxy collection install -r requirements.yml
 ## Linting
 
 CI runs `ansible-lint`, `yamlfmt`, `markdownlint-cli2` and `zizmor`; run the linters before pushing.
+`ansible-lint` and `yamlfmt` are covered below. Run the other two like this:
+
+- `npx markdownlint-cli2 "**/*.md" "#CHANGELOG.md" "#.ansible" "#.venv"` (needs [Node.js](https://nodejs.org/))
+- `uvx zizmor --offline .github`
+
+The versions CI uses are pinned in [`ci.yml`](.github/workflows/ci.yml).
 
 ### ansible-lint
 

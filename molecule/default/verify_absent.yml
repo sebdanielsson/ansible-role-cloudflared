@@ -11,6 +11,8 @@
         path: "{{ item }}"
       loop:
         - /etc/apt/sources.list.d/cloudflare.sources
+        - /etc/apt/keyrings/cloudflare.asc
+        - /etc/apt/keyrings/cloudflare.gpg
         - /etc/yum.repos.d/cloudflared-stable.repo
       register: cloudflared_repos
 

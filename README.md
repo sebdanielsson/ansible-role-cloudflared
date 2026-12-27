@@ -29,6 +29,11 @@ best-effort basis and is not covered by the test matrix.
 | `cloudflare_tunnel_enable`     | `false` | Install the `cloudflared` systemd service and bring the tunnel up. Requires `cloudflare_tunnel_credential`.                                          |
 | `cloudflare_tunnel_credential` | `null`  | The tunnel token/credential passed to `cloudflared service install`.                                                                                 |
 
+With `state: latest`, a running tunnel keeps using the old binary until you restart the `cloudflared`
+service. The role doesn't restart it, as that would drop the tunnel and any Ansible connection through
+it. On Arch, `latest` upgrades to the version in the host's current package databases, so run a full
+`pacman -Syu` first.
+
 `state` is deliberately unprefixed rather than `cloudflared_state`, which is why the example
 playbooks carry a `# noqa: var-naming[no-role-prefix]` comment when linted.
 

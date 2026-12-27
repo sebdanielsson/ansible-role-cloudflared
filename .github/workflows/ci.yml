@@ -37,7 +37,7 @@ jobs:
         run: uvx "zizmor@${ZIZMOR_VERSION}" --offline .github
 
       - name: markdownlint
-        run: npx --yes "markdownlint-cli2@${MARKDOWNLINT_VERSION}" "**/*.md" "#CHANGELOG.md"
+        run: npx --yes "markdownlint-cli2@${MARKDOWNLINT_VERSION}" "**/*.md" "#CHANGELOG.md" "#.ansible" "#.venv"
 
       - name: Run ansible-lint
         uses: ansible/ansible-lint@v26.11.1
